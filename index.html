@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة درع السماوة - أدوات الكشف عن الجرائم السيبرانية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Courier+Prime&display=swap" rel="stylesheet">
+    <style>
+        /* ================= الهوية البصرية الملكية والمخطط ================= */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Almarai', sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            width: 1400px;
+            position: relative;
+            margin: 50px 0;
+            background-color: #fff;
+        }
+
+        .top-title {
+            text-align: center;
+            color: #b0577b;
+            font-size: 32px;
+            font-weight: 700;
+            margin-top: 20px;
+            margin-bottom: 60px;
+        }
+
+        .figure-caption {
+            text-align: center;
+            color: #000;
+            font-size: 26px;
+            font-weight: 700;
+            margin-top: 80px;
+            margin-bottom: 20px;
+        }
+
+        .diagram-container {
+            width: 800px;
+            height: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        #diagram-svg {
+            width: 100%; height: 100%; display: block; pointer-events: none; 
+        }
+
+        .diagram-ring { fill: none; stroke: #dfdfdf; stroke-width: 1.5px; }
+
+        .numbered-point {
+            position: absolute; width: 45px; height: 45px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-weight: bold; color: #fff; font-size: 22px;
+            transform: translate(-50%, -50%); z-index: 50; cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.2s; pointer-events: auto;
+        }
+
+        .numbered-point:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+        .text-box {
+            position: absolute; width: 320px; cursor: pointer;
+            transition: opacity 0.2s; z-index: 50; pointer-events: auto;
+        }
+        
+        .text-box:hover { opacity: 0.7; }
+        .text-box.right-col { text-align: right; }
+        .text-box.left-col { text-align: right; }
+        .text-box.center-col { width: 400px; text-align: center; left: 50%; transform: translateX(-50%); }
+
+        .text-box-title { font-weight: bold; font-size: 20px; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .text-box-description { color: #666; font-size: 16px; line-height: 1.4; }
+        .title-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 2px solid; }
+
+        .central-icon-container {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px;
+        }
+
+        /* Positions */
+        #box-9 { top: 90px; }
+        #box-1 { top: 200px; right: 80px; text-align: left; }
+        #box-1 .text-box-title { justify-content: flex-start; flex-direction: row-reverse;}
+        #box-1 .title-dot { order: 1; }
+        #box-2 { top: 330px; right: 10px; text-align: left; }
+        #box-2 .text-box-title { justify-content: flex-start; flex-direction: row-reverse;}
+        #box-2 .title-dot { order: 1; }
+        #box-3 { top: 460px; right: 0px; text-align: left; }
+        #box-3 .text-box-title { justify-content: flex-start; flex-direction: row-reverse;}
+        #box-3 .title-dot { order: 1; }
+        #box-4 { top: 610px; right: 80px; text-align: left; }
+        #box-4 .text-box-title { justify-content: flex-start; flex-direction: row-reverse;}
+        #box-4 .title-dot { order: 1; }
+        #box-8 { top: 200px; left: 80px; }
+        #box-7 { top: 330px; left: 10px; }
+        #box-6 { top: 460px; left: 0px; }
+        #box-5 { top: 610px; left: 80px; }
+
+        #box-1 .text-box-description, #box-2 .text-box-description, #box-3 .text-box-description, #box-4 .text-box-description { text-align: left; }
+
+        /* Colors */
+        #box-9 .text-box-title, #box-9 .title-dot { color: #A569BD; border-color:#A569BD; background-color: #fff;}
+        #point-9 { background-color: #A569BD; }
+        #box-1 .text-box-title, #box-1 .title-dot { color: #5DADE2; border-color:#5DADE2; background-color: #fff;}
+        #point-1 { background-color: #5DADE2; }
+        #box-2 .text-box-title, #box-2 .title-dot { color: #48C9B0; border-color:#48C9B0; background-color: #fff;}
+        #point-2 { background-color: #48C9B0; }
+        #box-3 .text-box-title, #box-3 .title-dot { color: #A9DFBF; border-color:#A9DFBF; background-color: #fff;}
+        #point-3 { background-color: #A9DFBF; }
+        #box-4 .text-box-title, #box-4 .title-dot { color: #F4D03F; border-color:#F4D03F; background-color: #fff;}
+        #point-4 { background-color: #F4D03F; }
+        #box-5 .text-box-title, #box-5 .title-dot { color: #EB984E; border-color:#EB984E; background-color: #fff;}
+        #point-5 { background-color: #EB984E; }
+        #box-6 .text-box-title, #box-6 .title-dot { color: #E74C3C; border-color:#E74C3C; background-color: #fff;}
+        #point-6 { background-color: #E74C3C; }
+        #box-7 .text-box-title, #box-7 .title-dot { color: #F1948A; border-color:#F1948A; background-color: #fff;}
+        #point-7 { background-color: #F1948A; }
+        #box-8 .text-box-title, #box-8 .title-dot { color: #C39BD3; border-color:#C39BD3; background-color: #fff;}
+        #point-8 { background-color: #C39BD3; }
+
+        /* ================= واجهات المحاكاة (Glassmorphism + Titanium/Neon Yellow) ================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
+            display: none; justify-content: center; align-items: center; z-index: 99999;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2b2b2b, #1a1a1a); /* رمادي تيتانيوم */
+            width: 80%; max-width: 900px; height: 75vh;
+            border-radius: 15px; border: 1px solid #ccff00; /* أصفر نيون */
+            box-shadow: 0 0 40px rgba(204, 255, 0, 0.15);
+            display: flex; flex-direction: column; overflow: hidden;
+            position: relative;
+        }
+
+        .modal-header {
+            background: rgba(0, 0, 0, 0.6); padding: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title { color: #ccff00; font-size: 24px; font-weight: bold; margin: 0; text-shadow: 0 0 5px rgba(204, 255, 0, 0.5);}
+        .close-btn { 
+            background: none; border: none; color: #fff; font-size: 30px; 
+            cursor: pointer; transition: color 0.2s; 
+        }
+        .close-btn:hover { color: #ff4c4c; }
+
+        .modal-body {
+            padding: 20px; flex: 1; display: flex; flex-direction: column;
+            color: #fff; font-family: 'Courier Prime', monospace;
+        }
+
+        .control-panel { display: flex; gap: 15px; margin-bottom: 20px; }
+
+        .btn-action {
+            background: transparent; border: 2px solid #ccff00; color: #ccff00;
+            padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer;
+            font-family: 'Almarai', sans-serif; font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-action:hover { background: #ccff00; color: #000; box-shadow: 0 0 15px #ccff00;}
+        .btn-action:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; background: transparent; color: #ccff00;}
+
+        .terminal-screen {
+            background: #050505; flex: 1; border-radius: 8px; padding: 20px;
+            overflow-y: auto; border: 1px solid #333; position: relative;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        .log-line { margin: 8px 0; font-size: 15px; opacity: 0; animation: fadeIn 0.3s forwards; line-height: 1.5;}
+        .log-info { color: #a9b7c6; }
+        .log-cmd { color: #ccff00; font-weight: bold; }
+        .log-warn { color: #ffc66d; }
+        .log-alert { color: #ff5252; font-weight: bold; }
+        .log-success { color: #629755; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .progress-container { width: 100%; background: #222; border-radius: 10px; margin-bottom: 20px; display: none; border: 1px solid #444;}
+        .progress-bar { width: 0%; height: 15px; background: #ccff00; border-radius: 10px; transition: width 0.1s linear; box-shadow: 0 0 10px #ccff00;}
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1 class="top-title">أدوات الكشف عن الجرائم السيبرانية</h1>
+
+        <div class="diagram-container">
+            <svg id="diagram-svg" viewBox="0 0 1000 1000">
+                <circle cx="500" cy="500" r="55" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="110" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="165" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="220" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="275" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="330" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="385" class="diagram-ring"></circle>
+                <circle cx="500" cy="500" r="440" class="diagram-ring"></circle>
+
+                <g class="central-icon-container" transform="translate(500, 500) translate(-60, -60)">
+                    <rect x="10" y="20" width="100" height="70" rx="5" fill="#f0f0f0" stroke="#888" stroke-width="2"/>
+                    <line x1="10" y1="45" x2="110" y2="45" stroke="#888" stroke-width="2"/>
+                    <rect x="20" y="30" width="10" height="10" rx="2" fill="#888"/>
+                    <rect x="40" y="30" width="10" height="10" rx="2" fill="#888"/>
+                    <rect x="60" y="30" width="10" height="10" rx="2" fill="#888"/>
+                    <rect x="80" y="30" width="10" height="10" rx="2" fill="#888"/>
+                    <path d="M 45 90 L 45 110 M 75 90 L 75 110 M 35 110 L 85 110" stroke="#888" stroke-width="3"/>
+                    <circle cx="60" cy="65" r="8" fill="none" stroke="#888" stroke-width="2"/>
+                    <path d="M 60 73 L 60 80" stroke="#888" stroke-width="2"/>
+                </g>
+            </svg>
+
+            <div id="point-9" class="numbered-point interactive-trigger" data-id="9" style="top: 60px; left: 50%;">9</div>
+            <div id="point-1" class="numbered-point interactive-trigger" data-id="1" style="top: 155px; left: 81%;">1</div>
+            <div id="point-2" class="numbered-point interactive-trigger" data-id="2" style="top: 360px; left: 94%;">2</div>
+            <div id="point-3" class="numbered-point interactive-trigger" data-id="3" style="top: 485px; left: 88.5%;">3</div>
+            <div id="point-4" class="numbered-point interactive-trigger" data-id="4" style="top: 665px; left: 77.5%;">4</div>
+            <div id="point-5" class="numbered-point interactive-trigger" data-id="5" style="top: 665px; left: 22.5%;">5</div>
+            <div id="point-6" class="numbered-point interactive-trigger" data-id="6" style="top: 485px; left: 11.5%;">6</div>
+            <div id="point-7" class="numbered-point interactive-trigger" data-id="7" style="top: 360px; left: 6%;">7</div>
+            <div id="point-8" class="numbered-point interactive-trigger" data-id="8" style="top: 155px; left: 19%;">8</div>
+        </div>
+
+        <div id="box-9" class="text-box center-col interactive-trigger" data-id="9">
+            <div class="text-box-title"><span class="title-dot"></span> أدوات تحليل الثغرات الأمنية</div>
+            <div class="text-box-description">أدوات تحدد نقاط الضعف في الأنظمة</div>
+        </div>
+        <div id="box-1" class="text-box right-col interactive-trigger" data-id="1">
+            <div class="text-box-title"><span class="title-dot"></span> أنظمة كشف التسلل</div>
+            <div class="text-box-description">أنظمة تراقب حركة مرور الشبكة بحثاً عن أنشطة مشبوهة</div>
+        </div>
+        <div id="box-2" class="text-box right-col interactive-trigger" data-id="2">
+            <div class="text-box-title"><span class="title-dot"></span> أنظمة منع التسلل</div>
+            <div class="text-box-description">أنظمة تمنع الوصول غير المصرح به إلى الشبكات</div>
+        </div>
+        <div id="box-3" class="text-box right-col interactive-trigger" data-id="3">
+            <div class="text-box-title"><span class="title-dot"></span> برامج مكافحة الفيروسات والبرمجيات الخبيثة</div>
+            <div class="text-box-description">برامج تحمي الأنظمة من البرامج الضارة</div>
+        </div>
+        <div id="box-4" class="text-box right-col interactive-trigger" data-id="4">
+            <div class="text-box-title"><span class="title-dot"></span> أدوات تحليل الشبكات</div>
+            <div class="text-box-description">أدوات تحلل حركة مرور الشبكة لتحديد المشكلات</div>
+        </div>
+        <div id="box-8" class="text-box left-col interactive-trigger" data-id="8">
+            <div class="text-box-title"><span class="title-dot"></span> أدوات اختبار الاختراق</div>
+            <div class="text-box-description">أدوات تحاكي الهجمات لتقييم نقاط الضعف</div>
+        </div>
+        <div id="box-7" class="text-box left-col interactive-trigger" data-id="7">
+            <div class="text-box-title"><span class="title-dot"></span> أدوات مراقبة نقاط النهاية</div>
+            <div class="text-box-description">أدوات تراقب الأجهزة الفردية بحثاً عن التهديدات</div>
+        </div>
+        <div id="box-6" class="text-box left-col interactive-trigger" data-id="6">
+            <div class="text-box-title"><span class="title-dot"></span> أدوات التحقيق الجنائي الرقمي</div>
+            <div class="text-box-description">أدوات تساعد في التحقيقات الجنائية الرقمية</div>
+        </div>
+        <div id="box-5" class="text-box left-col interactive-trigger" data-id="5">
+            <div class="text-box-title"><span class="title-dot"></span> أدوات تحليل البرمجيات الخبيثة</div>
+            <div class="text-box-description">أدوات تحلل البرامج الضارة لفهم سلوكها</div>
+        </div>
+
+        <h2 class="figure-caption">الشكل (3-2) مخطط أدوات الكشف عن الجرائم السيبرانية</h2>
+    </div>
+
+    <div class="modal-overlay" id="interactive-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">النظام الطرفي - V-PRO</h2>
+                <button class="close-btn" id="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="control-panel" id="control-panel"></div>
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="terminal-screen" id="terminal-screen"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // هنا تم دمج منطق البايثون ليظهر كنصوص تفاعلية حقيقية داخل الواجهة
+            const systemModules = {
+                1: { 
+                    title: "نظام كشف التسلل (IDS) - بواسطة Scapy", 
+                    btnText: "تشغيل سكربت sniff.py", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 start_ids.py" },
+                        { type: 'info', text: "Importing scapy.all..." },
+                        { type: 'info', text: "بدء محرك Samawah Nexus IDS للمراقبة الحية على eth0..." },
+                        { type: 'info', text: "فحص الحزمة: SRC=192.168.1.5 DST=10.0.0.1 PORT=443" },
+                        { type: 'alert', text: "[تحذير IDS] محاولة اتصال حساسة: 45.33.22.1 -> 10.0.0.1 على المنفذ 22 (محاولة فك تشفير SSH)" },
+                        { type: 'success', text: "تم تسجيل الحدث (Log saved)." } 
+                    ] 
+                },
+                2: { 
+                    title: "نظام منع التسلل (IPS) - جدار الحماية", 
+                    btnText: "تنفيذ قاعدة الحجب (Iptables)", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 ips_blocker.py" },
+                        { type: 'info', text: "تحليل عنوان الـ IP المهاجم: 192.168.1.105" },
+                        { type: 'warn', text: "[تفعيل IPS] جاري حظر الـ IP المهاجم فوراً!" },
+                        { type: 'cmd', text: "Executing: sudo iptables -A INPUT -s 192.168.1.105 -j DROP" },
+                        { type: 'success', text: "[نجاح] تم إغلاق الثغرة وتحديث درع الحماية." } 
+                    ] 
+                },
+                3: { 
+                    title: "مكافحة الفيروسات - تحليل الـ Hash", 
+                    btnText: "فحص الملف (SHA-256)", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 av_scanner.py --target sample_file.exe" },
+                        { type: 'info', text: "حساب البصمة الرقمية للملف..." },
+                        { type: 'info', text: "Hash = 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8" },
+                        { type: 'alert', text: "[خطر] تم اكتشاف فيروس: Trojan.Win32.Generic في الملف sample_file.exe" },
+                        { type: 'success', text: "تم تنفيذ أمر os.remove() وحذف الملف بنجاح." } 
+                    ] 
+                },
+                4: { 
+                    title: "أدوات تحليل الشبكات - فحص المنافذ", 
+                    btnText: "تشغيل فاحص المنافذ (Sockets)", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 port_scanner.py -ip 127.0.0.1" },
+                        { type: 'info', text: "جاري تحليل الشبكة للهدف: 127.0.0.1" },
+                        { type: 'info', text: "فحص المنفذ 22 (SSH)... [مغلق]" },
+                        { type: 'warn', text: "المنفذ 80 [مفتوح] - قد يشكل خطراً إذا لم يكن محمياً." },
+                        { type: 'warn', text: "المنفذ 3306 [مفتوح] - قاعدة بيانات MySQL مكشوفة!" },
+                        { type: 'success', text: "اكتمل الفحص." } 
+                    ] 
+                },
+                5: { 
+                    title: "تحليل البرمجيات الخبيثة - Static Analysis", 
+                    btnText: "قراءة بنية الملف (PE Analysis)", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 analyze_pe.py --file unknown_app.exe" },
+                        { type: 'info', text: "استدعاء مكتبة pefile..." },
+                        { type: 'info', text: "جاري التحليل الثابت (Static Analysis) للملف: unknown_app.exe" },
+                        { type: 'warn', text: "[مؤشر خبيث] الملف يستدعي دالة خطيرة: CreateRemoteThread" },
+                        { type: 'alert', text: "[مؤشر خبيث] الملف يستدعي دالة خطيرة: VirtualAllocEx (محاولة حقن ذاكرة!)" },
+                        { type: 'success', text: "تم تصنيف الملف كبرنامج ضار." } 
+                    ] 
+                },
+                6: { 
+                    title: "التحقيق الجنائي الرقمي (Forensics)", 
+                    btnText: "استخراج بيانات الصورة (Exif)", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 extract_exif.py suspect_image.jpg" },
+                        { type: 'info', text: "جاري استخراج الأدلة الجنائية باستخدام مكتبة PIL..." },
+                        { type: 'info', text: "Make                     : Apple" },
+                        { type: 'info', text: "Model                    : iPhone 13 Pro" },
+                        { type: 'warn', text: "GPSInfo                  : {2: ((33, 18, 52.2), (44, 23, 11.1))}" },
+                        { type: 'success', text: "تم استخراج إحداثيات الموقع المخفية بنجاح." } 
+                    ] 
+                },
+                7: { 
+                    title: "مراقبة نقاط النهاية (EDR)", 
+                    btnText: "فحص العمليات النشطة بالذاكرة", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 edr_monitor.py" },
+                        { type: 'info', text: "استدعاء مكتبة psutil لقراءة الـ RAM..." },
+                        { type: 'info', text: "نظام EDR يعمل... جاري فحص العمليات النشطة." },
+                        { type: 'alert', text: "[خطر فادح] تم العثور على أداة اختراق تعمل في الذاكرة: mimikatz.exe (PID: 4012)" },
+                        { type: 'warn', text: "جاري إنهاء العملية (Kill Process)..." },
+                        { type: 'success', text: "تم إيقاف العملية بنجاح وتأمين الذاكرة." } 
+                    ] 
+                },
+                8: { 
+                    title: "اختبار الاختراق (Pen Testing)", 
+                    btnText: "تنفيذ هجوم Banner Grabbing", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 grab_banner.py --target 192.168.1.1" },
+                        { type: 'info', text: "إرسال طلب وهمي لاستفزاز الخادم للرد..." },
+                        { type: 'success', text: "[نجاح الاستغلال] معلومات الخادم المستهدفة:" },
+                        { type: 'warn', text: "HTTP/1.1 200 OK\nServer: Apache/2.4.41 (Ubuntu)\nX-Powered-By: PHP/7.4.3" },
+                        { type: 'info', text: "تم كشف نوع النظام وإصدار الـ PHP للمهاجم المحاكى." } 
+                    ] 
+                },
+                9: { 
+                    title: "تحليل الثغرات الأمنية (Vulnerability Scan)", 
+                    btnText: "فحص إصدار النظام الحالي", 
+                    logs: [ 
+                        { type: 'cmd', text: "root@samawah-nexus:~# python3 vuln_scan.py" },
+                        { type: 'info', text: "جاري فحص ثغرات النظام باستخدام مكتبة platform..." },
+                        { type: 'info', text: "النظام الحالي: Windows 10 (Build 10.0.10240)" },
+                        { type: 'alert', text: "[تحذير] نظامك يحتوي على ثغرة CVE-2017-0144 (EternalBlue)." },
+                        { type: 'warn', text: "يجب التحديث فوراً لسد الثغرة الأمنية." },
+                        { type: 'success', text: "اكتمل التقرير التلقائي." } 
+                    ] 
+                }
+            };
+
+            const modal = document.getElementById('interactive-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const controlPanel = document.getElementById('control-panel');
+            const terminalScreen = document.getElementById('terminal-screen');
+            const progressBar = document.getElementById('progress-bar');
+            const progressContainer = document.getElementById('progress-container');
+            const closeBtn = document.getElementById('close-modal-btn');
+            
+            let currentProcess = null;
+
+            function openModule(moduleId) {
+                const moduleData = systemModules[moduleId];
+                if(!moduleData) return;
+
+                modalTitle.innerText = moduleData.title;
+                terminalScreen.innerHTML = '<div class="log-info"># النظام في وضع الاستعداد. يرجى النقر على زر التشغيل لبدء المحاكاة الهندسية.</div>';
+                
+                controlPanel.innerHTML = '';
+                const startBtn = document.createElement('button');
+                startBtn.className = 'btn-action';
+                startBtn.innerText = `▶ ${moduleData.btnText}`;
+                startBtn.addEventListener('click', () => startSimulation(moduleId));
+                controlPanel.appendChild(startBtn);
+                
+                progressContainer.style.display = 'none';
+                progressBar.style.width = '0%';
+
+                modal.style.display = 'flex';
+                setTimeout(() => { modal.style.opacity = '1'; }, 10);
+            }
+
+            closeBtn.addEventListener('click', function() {
+                modal.style.opacity = '0';
+                setTimeout(() => { 
+                    modal.style.display = 'none'; 
+                    if(currentProcess) clearTimeout(currentProcess);
+                }, 300);
+            });
+
+            function startSimulation(moduleId) {
+                const logs = systemModules[moduleId].logs;
+                terminalScreen.innerHTML = ''; 
+                progressContainer.style.display = 'block';
+                let progress = 0;
+                let logIndex = 0;
+
+                controlPanel.innerHTML = `<button class="btn-action" disabled>...جاري تشغيل المعالجات الدقيقة</button>`;
+
+                function runStep() {
+                    if (logIndex < logs.length) {
+                        const log = logs[logIndex];
+                        const div = document.createElement('div');
+                        div.className = `log-line log-${log.type}`;
+                        div.innerText = log.text;
+                        terminalScreen.appendChild(div);
+                        terminalScreen.scrollTop = terminalScreen.scrollHeight; 
+
+                        progress += (100 / logs.length);
+                        progressBar.style.width = `${progress}%`;
+
+                        logIndex++;
+                        currentProcess = setTimeout(runStep, Math.random() * 800 + 600); 
+                    } else {
+                        progressBar.style.width = `100%`;
+                        const finishDiv = document.createElement('div');
+                        finishDiv.className = 'log-line log-info';
+                        finishDiv.style.marginTop = '15px';
+                        finishDiv.innerText = "# انتهى تنفيذ السكربت. اضغط لإعادة التشغيل.";
+                        terminalScreen.appendChild(finishDiv);
+                        
+                        controlPanel.innerHTML = '';
+                        const restartBtn = document.createElement('button');
+                        restartBtn.className = 'btn-action';
+                        restartBtn.innerText = 'إعادة التشغيل ↻';
+                        restartBtn.addEventListener('click', () => startSimulation(moduleId));
+                        controlPanel.appendChild(restartBtn);
+                    }
+                }
+                runStep();
+            }
+
+            document.querySelectorAll('.interactive-trigger').forEach(item => {
+                item.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    openModule(id);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
